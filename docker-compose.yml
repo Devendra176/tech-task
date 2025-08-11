@@ -1,0 +1,63 @@
+services:
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - ./db_data:/app/db_data
+    ports:
+      - "8000:8000"
+    depends_on:
+          redis:
+            condition: service_started
+    environment:
+      - PYTHONUNBUFFERED=1
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - my_service_network
+
+  redis:
+    image: redis:alpine
+    restart: always
+    ports:
+      - "6380:6379"
+    networks:
+      - my_service_network
+
+#  celery:
+#    build: .
+#    restart: always
+#    command: sh ./wait-for-redis.sh celery -A multi_tenant_platform worker -l info
+#    volumes:
+#      - .:/app
+#    depends_on:
+#      - redis
+#    environment:
+#      - DJANGO_SETTINGS_MODULE=multi_tenant_platform.settings
+#      - REDIS_HOST=redis
+#      - REDIS_PORT=6379
+#    networks:
+#      - my_service_network
+#
+#  celery-beat:
+#    build: .
+#    restart: always
+#    command: sh ./wait-for-redis.sh celery -A multi_tenant_platform beat -l info
+#    volumes:
+#      - .:/app
+#    depends_on:
+#      - redis
+#    environment:
+#      - DJANGO_SETTINGS_MODULE=multi_tenant_platform.settings
+#      - REDIS_HOST=redis
+#      - REDIS_PORT=6379
+#    networks:
+#      - my_service_network
+
+volumes:
+  sqlite_data:
+
+networks:
+  my_service_network:
+    name: my_service_network
